@@ -1,5 +1,33 @@
-from flask import Flask, render_template, request, jsonify, redirect, url_for
-from flask_mysqldb import MySQL
+from flask import Flask, render_template, request, jsonify, redirect, url_for, g
+import pymysql
+import pymysql.cursors
+class MySQLShim:
+    def __init__(self, app):
+        self.app = app
+
+    @property
+    def connection(self):
+        # reuse connection per request
+        if 'mysql_conn' not in g:
+            cfg = self.app.config
+            g.mysql_conn = pymysql.connect(
+                host=cfg.get('MYSQL_HOST', 'localhost'),
+                user=cfg.get('MYSQL_USER', ''),
+                password=cfg.get('MYSQL_PASSWORD', ''),
+                database=cfg.get('MYSQL_DB', ''),
+                cursorclass=pymysql.cursors.Cursor,
+                autocommit=False,
+            )
+        return g.mysql_conn
+
+def close_mysql_connection(exception=None):
+    conn = g.pop('mysql_conn', None)
+    if conn is not None:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
 from datetime import datetime
 import json
 
@@ -12,7 +40,9 @@ app.config['MYSQL_PASSWORD'] = 'your_password'
 app.config['MYSQL_DB'] = 'student_performance'
 app.config['SECRET_KEY'] = 'your-secret-key-here'
 
-mysql = MySQL(app)
+# Initialize shim and teardown
+mysql = MySQLShim(app)
+app.teardown_appcontext(close_mysql_connection)
 
 # Home route
 @app.route('/')

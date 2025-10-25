@@ -6,14 +6,18 @@
     <title>Dashboard - Student Performance Tracker</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/js/dashboard.js">
+    <link rel="stylesheet" href="/static/css/navbar.css">
+    <link rel="stylesheet" href="/static/js/navbar.js">
 </head>
 <body>
     <nav class="navbar">
         <div class="container">
             <h1 class="logo">Student Performance Tracker</h1>
             <ul class="nav-links">
-                <li><a href="/">Home</a></li>
-                <li><a href="/dashboard" class="active">Dashboard</a></li>
+                <li><a href="/templates/index.html">Home</a></li>
+                <li><a href="#" class="active">Dashboard</a></li>
             </ul>
         </div>
     </nav>
@@ -46,6 +50,8 @@
                             <label>Subject</label>
                             <select id="subjectSelect" class="form-control" required>
                                 <option value="">-- Select term first --</option>
+                                <option value=""> Team1 </option>
+                                <option value=""> Team2 </option>
                             </select>
                         </div>
                     </div>
